@@ -1,11 +1,11 @@
-strands-agents==1.63.0
-strands-agents-evals==1.8.0
+strands-agents==1.68.0
+strands-agents-evals==1.13.1
 mcp==1.30.0
 aiohttp>=3.14.5
-anyio>=4.15.1
-certifi>=2026.10.23
-uvicorn==0.54.0
-boto3==1.43.123
+anyio>=4.16.0
+certifi>=2026.11.20
+uvicorn==0.55.0
+boto3==1.44.13
 
 # For testing, this module is installed from local files.
 # Uncomment this line to build using the module from PyPi
