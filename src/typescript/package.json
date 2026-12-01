@@ -39,26 +39,26 @@
     "dist"
   ],
   "devDependencies": {
-    "@cfworker/json-schema": "^4.1.4",
+    "@cfworker/json-schema": "^4.1.7",
     "@eslint/js": "^10.0.1",
     "@smithy/util-stream": "^4.8.2",
-    "@tsconfig/recommended": "^1.0.13",
+    "@tsconfig/recommended": "^1.0.14",
     "@types/aws-lambda": "^8.10.164",
     "@types/jest": "^30.0.0",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "aws-sdk-client-mock": "^4.1.0",
     "aws-sdk-client-mock-jest": "^4.1.0",
-    "eslint": "^10.14.0",
+    "eslint": "^10.16.0",
     "eslint-plugin-check-file": "^3.3.2",
     "jest": "^30.5.2",
     "ts-jest": "^29.4.15",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.1"
+    "typescript-eslint": "^8.74.0"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "^5.2.0",
-    "@aws-sdk/client-lambda": "^3.1161.0",
+    "@aws-sdk/client-lambda": "^3.1179.0",
     "@aws-sdk/credential-provider-node": "^3.972.56",
     "@aws-sdk/protocol-http": "^3.374.0",
     "@aws-sdk/types": "^3.973.13",
