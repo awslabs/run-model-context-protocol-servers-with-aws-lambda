@@ -5,5 +5,5 @@ awslabs.amazon-sns-sqs-mcp-server
 # installed here first, pip -t leaves the 2.x `mcp/types/` package behind, which
 # shadows 1.x's `mcp/types.py` and breaks the Lambda at runtime.
 mcp>=1.30.0,<2
-anyio>=4.15.1
-certifi>=2026.10.23
+anyio>=4.16.0
+certifi>=2026.11.20
