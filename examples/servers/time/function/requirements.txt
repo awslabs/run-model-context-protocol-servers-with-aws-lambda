@@ -6,8 +6,8 @@ mcp-server-time
 # shadows 1.x's `mcp/types.py` and breaks the Lambda at runtime. This also keeps
 # mcp-server-time on its last mcp 1.x-compatible release (2026.10.10).
 mcp>=1.30.0,<2
-anyio>=4.15.1
-certifi>=2026.10.23
+anyio>=4.16.0
+certifi>=2026.11.20
 
 # For testing, this module is installed from local files.
 # Uncomment this line to build using the module from PyPi
