@@ -31,8 +31,8 @@
     "@types/aws-lambda": "^8.10.164",
     "@types/node": "^26.6.6",
     "@types/readline-sync": "^1.4.8",
-    "eslint": "^10.14.0",
+    "eslint": "^10.16.0",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.1"
+    "typescript-eslint": "^8.75.0"
   }
 }
