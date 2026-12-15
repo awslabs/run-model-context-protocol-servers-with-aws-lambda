@@ -5,8 +5,8 @@ awslabs.aws-documentation-mcp-server
 # pip -t leaves both on disk (1.x's `mcp/types.py` next to 2.x's `mcp/types/`
 # package), which breaks the Lambda at runtime.
 mcp>=2.3.0,<3
-anyio>=4.15.1
-certifi>=2026.10.23
+anyio>=4.16.0
+certifi>=2026.11.20
 
 # For testing, this module is installed from local files.
 # Uncomment this line to build using the module from PyPi
