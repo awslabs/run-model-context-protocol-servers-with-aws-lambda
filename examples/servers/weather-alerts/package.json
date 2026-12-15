@@ -9,14 +9,14 @@
     "cdk": "cdk"
   },
   "devDependencies": {
-    "@types/aws-lambda": "^8.10.164",
-    "@types/node": "^26.6.6",
-    "aws-cdk": "^2.1147.0",
+    "@types/aws-lambda": "^8.10.165",
+    "@types/node": "^26.6.12",
+    "aws-cdk": "^2.1150.0",
     "cdk-nag": "^3.1.0",
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "@ivotoby/openapi-mcp-server": "^1.16.1",
+    "@ivotoby/openapi-mcp-server": "^1.18.0",
     "aws-cdk-lib": "^2.279.0",
     "constructs": "^10.8.1"
   }
