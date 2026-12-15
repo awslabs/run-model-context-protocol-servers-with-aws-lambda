@@ -7,7 +7,6 @@ from mcp import stdio_client, StdioServerParameters
 from mcp_lambda import LambdaFunctionParameters, lambda_function_client
 from mcp_proxy_for_aws.client import aws_iam_streamablehttp_client
 from strands.tools.mcp import MCPClient
-from contextlib import asynccontextmanager
 from typing import Any, Dict
 from automated_oauth import AutomatedOAuthClient
 
@@ -116,15 +115,16 @@ def create_automated_oauth_client(name: str, config: Dict[str, Any]) -> MCPClien
         auth_stack_name, auth_stack_region
     )
 
+    issuer = _get_cloudformation_output(
+        auth_stack_name, "IssuerDomain", auth_stack_region, "OAuth issuer"
+    )
+
     # Create OAuth client with resolved configuration
-    oauth_client = AutomatedOAuthClient(name, server_url, client_id, client_secret)
+    oauth_client = AutomatedOAuthClient(
+        name, server_url, client_id, client_secret, issuer
+    )
 
-    @asynccontextmanager
-    async def create_oauth_transport():
-        async with await oauth_client.create_transport() as transport:
-            yield transport
-
-    return MCPClient(create_oauth_transport)
+    return MCPClient(oauth_client.create_transport)
 
 
 def _get_server_url_from_ssm(parameter_name: str, region: str) -> str:
