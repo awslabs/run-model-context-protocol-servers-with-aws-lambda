@@ -10,7 +10,7 @@
     "lint": "eslint . --ext .ts"
   },
   "dependencies": {
-    "@aws-crypto/sha256-js": "^6.0.0",
+    "@aws-crypto/sha256-js": "^6.0.1",
     "@aws-sdk/client-bedrock-runtime": "^3.1189.0",
     "@aws-sdk/client-cloudformation": "^3.1189.0",
     "@aws-sdk/client-s3": "^3.1189.0",
