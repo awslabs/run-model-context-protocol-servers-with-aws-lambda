@@ -250,15 +250,15 @@ wheels = [
 
 [[package]]
 name = "anyio"
-version = "4.15.1"
+version = "4.16.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "idna" },
     { name = "typing-extensions", marker = "python_full_version < '3.15'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a9/d2/f4d173e22df740bc37b1db102b386ba719b66e95b0f0d751f556b387e6d2/anyio-4.15.1.tar.gz", hash = "sha256:9f28306018cbd6d329e64a36d58256edff76dd996fe423bc957326e578b82a94", size = 276966, upload-time = "2026-09-05T10:42:39.44Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a1/98/7e457a3b014976887a050561955c0b76e1e7e2d6e27b78ecef2ef80518f2/anyio-4.16.0.tar.gz", hash = "sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb", size = 310971, upload-time = "2026-11-01T11:20:07.282Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/12/b8/4bd346e22b28902df4d651910f5242c28d84e4a5c2435ca5c3f797ed7e2e/anyio-4.15.1-py3-none-any.whl", hash = "sha256:6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101", size = 132079, upload-time = "2026-09-05T10:42:37.923Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl", hash = "sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026", size = 134521, upload-time = "2026-11-01T11:20:05.59Z" },
 ]
 
 [[package]]
@@ -272,15 +272,15 @@ wheels = [
 
 [[package]]
 name = "aws-lambda-powertools"
-version = "3.38.0"
+version = "3.41.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "jmespath" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6e/6f/18836e3658f9745e3dd6e5e2df252f0338764fc3b98dc0b37cd27bfc0781/aws_lambda_powertools-3.38.0.tar.gz", hash = "sha256:69eca8bd0634c4c8967a5503b282fe43d6da73075403bdb7c4334aa0c83a5575", size = 832968, upload-time = "2026-10-28T10:21:26.331Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e0/f5/596817cd2beeeb42ed5fe3e5a21bcacff2f57eef1a7aafb05b73a0f43247/aws_lambda_powertools-3.41.0.tar.gz", hash = "sha256:d3b899f851eae0e31100d8586a4d232b845e0d9319311ae33e766c77c17952ff", size = 845911, upload-time = "2026-11-18T12:13:20.1Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/09/f2/b5feae0e23952412aa381a02d4c3bb5637f3ff3f58263d570ef7796450dc/aws_lambda_powertools-3.38.0-py3-none-any.whl", hash = "sha256:aa3e6f07794fe118290bc26c831be0cb04393508899a9d8a3b2808ba80e0241a", size = 1006816, upload-time = "2026-10-28T10:21:24.279Z" },
+    { url = "https://files.pythonhosted.org/packages/87/45/519d0eb86c3f2aa586c68cbefe6765b19bdd51573936f91df4d86ec0edf5/aws_lambda_powertools-3.41.0-py3-none-any.whl", hash = "sha256:1a3a2cef8a7e6e4d460d48a2ed16ae9b0b12bd574697f23d03d14119951d8deb", size = 1023021, upload-time = "2026-11-18T12:13:18.294Z" },
 ]
 
 [[package]]
@@ -1238,7 +1238,7 @@ wheels = [
 
 [[package]]
 name = "mcp-proxy-for-aws"
-version = "2.0.0"
+version = "2.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "boto3" },
@@ -1246,9 +1246,9 @@ dependencies = [
     { name = "fastmcp" },
     { name = "httpx2" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f4/88/e2478b1ea799ee580da00a3397ed652615da37ff07ade49b7682af00513b/mcp_proxy_for_aws-2.0.0.tar.gz", hash = "sha256:dbbeaf1beb4816133d8da463e1f6e6b6417f715072a69b6cf1c976166f95b37f", size = 333259, upload-time = "2026-11-18T15:36:12.878Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8a/2c/cac2f8ee9d68dfd2d43a262c68c397ba735547a478e19afbdd2b326eefb4/mcp_proxy_for_aws-2.0.1.tar.gz", hash = "sha256:d54640ac98dfa3798569232e90a6f9798a1c6f61977b2636b925e9c1e369c721", size = 354881, upload-time = "2026-12-08T14:46:20.175Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f8/9d/bba019a0d59eabd365cdcbb820dfb849df7957dd0ff4b2d37051c6ec26b4/mcp_proxy_for_aws-2.0.0-py3-none-any.whl", hash = "sha256:2aecb235c8015b3b405b99e5d33c93e9efaedda16b7cbab4601353bcebd6cfe9", size = 47095, upload-time = "2026-11-18T15:36:11.823Z" },
+    { url = "https://files.pythonhosted.org/packages/db/d0/e91b963baca87c3c1922f0e4095095e555e3c63872269afe8afc8d5760c8/mcp_proxy_for_aws-2.0.1-py3-none-any.whl", hash = "sha256:3890df1aca5076e4ab8c316a58c67573ef51d2cbbb05d234b6803342a07c2e90", size = 47146, upload-time = "2026-12-08T14:46:19.102Z" },
 ]
 
 [[package]]
