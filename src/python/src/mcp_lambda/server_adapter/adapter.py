@@ -2,17 +2,26 @@ import json
 import logging
 import os
 from copy import copy
+from typing import Any
 
 import anyio
 import mcp.types as types
 from mcp.client.session import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
-from pydantic import ValidationError
+from pydantic import RootModel, ValidationError
 
 logger = logging.getLogger(__name__)
 log_level = os.getenv("LOG_LEVEL", "INFO").upper()
 logger.setLevel(getattr(logging, log_level, logging.INFO))
 logger.addHandler(logging.StreamHandler())
+
+
+class _RawResult(RootModel[dict[str, Any]]):
+    """A request result kept as its wire-format dict.
+
+    MCP result models drop fields they don't declare, so validating a result
+    into types.Result would lose the method-specific result fields.
+    """
 
 
 def stdio_server_adapter(server_params: StdioServerParameters, event, context):
@@ -77,18 +86,14 @@ async def handle_json_rpc_request(server_params: StdioServerParameters, event, c
 
                 # Forward the request to the local stdio server
                 result = await session.send_request(
-                    request=types.ClientRequest(request),
-                    result_type=types.Result,
-                )
-
-                result = result.model_dump(
-                    by_alias=True, mode="json", exclude_none=True
+                    request=types.client_request_adapter.validate_python(request),
+                    result_type=_RawResult,
                 )
 
                 return types.JSONRPCResponse(
                     jsonrpc=jsonrpc,
                     id=id,
-                    result=result,
+                    result=result.root,
                 ).model_dump(by_alias=True, mode="json", exclude_none=True)
     except ExceptionGroup as eg:
         error = unwrap_exception_group(eg)

@@ -20,7 +20,7 @@ class TestStreamableHttpClientWithSigV4:
             "mcp_lambda.client.streamable_http_sigv4.aws_iam_streamablehttp_client"
         ) as mock_client:
             mock_client.return_value.__aenter__ = AsyncMock(
-                return_value=("read", "write", "callback")
+                return_value=("read", "write")
             )
             mock_client.return_value.__aexit__ = AsyncMock(return_value=None)
 
@@ -30,7 +30,7 @@ class TestStreamableHttpClientWithSigV4:
                 service="lambda",
                 region="us-west-2",
             ) as result:
-                assert result == ("read", "write", "callback")
+                assert result == ("read", "write")
 
             mock_client.assert_called_once_with(
                 endpoint="https://example.com",
@@ -39,7 +39,6 @@ class TestStreamableHttpClientWithSigV4:
                 credentials=credentials,
                 headers=None,
                 timeout=30,
-                sse_read_timeout=300,
                 terminate_on_close=True,
                 httpx_client_factory=ANY,
             )

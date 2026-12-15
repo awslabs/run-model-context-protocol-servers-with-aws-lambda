@@ -1,6 +1,6 @@
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
-mcp = FastMCP("Echo")
+mcp = MCPServer("Echo")
 
 
 @mcp.tool()

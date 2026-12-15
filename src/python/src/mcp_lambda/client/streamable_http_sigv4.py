@@ -9,12 +9,15 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from datetime import timedelta
 
-from anyio.streams.memory import MemoryObjectReceiveStream, MemoryObjectSendStream
+import httpx2
 from botocore.credentials import Credentials
-from mcp.client.streamable_http import GetSessionIdCallback
+from mcp.client._transport import TransportStreams
 from mcp.shared._httpx_utils import McpHttpClientFactory, create_mcp_http_client
-from mcp.shared.message import SessionMessage
 from mcp_proxy_for_aws.client import aws_iam_streamablehttp_client
+
+
+def _seconds(value: float | timedelta) -> float:
+    return value.total_seconds() if isinstance(value, timedelta) else value
 
 
 @asynccontextmanager
@@ -28,19 +31,25 @@ async def streamablehttp_client_with_sigv4(
     sse_read_timeout: float | timedelta = 60 * 5,
     terminate_on_close: bool = True,
     httpx_client_factory: McpHttpClientFactory = create_mcp_http_client,
-) -> AsyncGenerator[
-    tuple[
-        MemoryObjectReceiveStream[SessionMessage | Exception],
-        MemoryObjectSendStream[SessionMessage],
-        GetSessionIdCallback,
-    ],
-    None,
-]:
+) -> AsyncGenerator[TransportStreams, None]:
     """
     Backwards compatibility wrapper for streamablehttp_client_with_sigv4.
 
     This function wraps the new aws_iam_streamablehttp_client for backwards compatibility.
+    It yields a (read_stream, write_stream) tuple; MCP Python SDK 2.x removed the
+    get_session_id callback that 1.x yielded as a third element.
     """
+    # aws_iam_streamablehttp_client no longer takes sse_read_timeout, so apply it
+    # as the read timeout of the HTTP client, as MCP Python SDK 1.x did.
+    client_timeout = httpx2.Timeout(_seconds(timeout), read=_seconds(sse_read_timeout))
+
+    def client_factory(
+        headers: dict[str, str] | None = None,
+        timeout: httpx2.Timeout | None = None,
+        auth: httpx2.Auth | None = None,
+    ) -> httpx2.AsyncClient:
+        return httpx_client_factory(headers=headers, timeout=client_timeout, auth=auth)
+
     async with aws_iam_streamablehttp_client(
         endpoint=url,
         aws_service=service,
@@ -48,8 +57,7 @@ async def streamablehttp_client_with_sigv4(
         credentials=credentials,
         headers=headers,
         timeout=timeout,
-        sse_read_timeout=sse_read_timeout,
         terminate_on_close=terminate_on_close,
-        httpx_client_factory=httpx_client_factory,
+        httpx_client_factory=client_factory,
     ) as result:
         yield result

@@ -7,14 +7,14 @@ without browser interaction.
 
 import logging
 import time
-from datetime import timedelta
+from contextlib import asynccontextmanager
 from typing import Optional
 
-import httpx
+import httpx2
 
-from mcp.client.auth import OAuthClientProvider, TokenStorage
+from mcp.client.auth import AuthorizationCodeResult, OAuthClientProvider, TokenStorage
 from mcp.client.auth.utils import build_oauth_authorization_server_metadata_discovery_urls
-from mcp.client.streamable_http import streamablehttp_client, MCP_PROTOCOL_VERSION
+from mcp.client.streamable_http import streamable_http_client
 from mcp.shared.auth import (
     OAuthClientInformationFull,
     OAuthClientMetadata,
@@ -22,7 +22,21 @@ from mcp.shared.auth import (
     OAuthToken,
     ProtectedResourceMetadata,
 )
-from mcp.types import LATEST_PROTOCOL_VERSION
+from mcp.shared.inbound import MCP_PROTOCOL_VERSION_HEADER
+from mcp.types.version import LATEST_HANDSHAKE_VERSION
+
+
+@asynccontextmanager
+async def _oauth_streamable_http_client(url: str, auth: httpx2.Auth):
+    """Streamable HTTP transport that authenticates with the given OAuth provider."""
+    # MCP Python SDK 2.x takes the timeouts and auth on the HTTP client instead of
+    # on the transport. Keep the 60s timeout this client used with MCP 1.x, and
+    # 1.x's 300s read timeout for the long-lived SSE stream.
+    async with httpx2.AsyncClient(
+        auth=auth, timeout=httpx2.Timeout(60, read=300)
+    ) as http_client:
+        async with streamable_http_client(url, http_client=http_client) as streams:
+            yield streams
 
 
 class InMemoryTokenStorage(TokenStorage):
@@ -74,7 +88,7 @@ class AutomatedOAuthClientProvider(OAuthClientProvider):
                 "Redirect handler should not be called in automated OAuth flow"
             )
 
-        async def dummy_callback_handler() -> tuple[str, Optional[str]]:
+        async def dummy_callback_handler() -> AuthorizationCodeResult:
             raise RuntimeError(
                 "Callback handler should not be called in automated OAuth flow"
             )
@@ -153,7 +167,7 @@ class AutomatedOAuthClientProvider(OAuthClientProvider):
                 f"Making token request to: {self.context.oauth_metadata.token_endpoint}"
             )
 
-            async with httpx.AsyncClient() as client:
+            async with httpx2.AsyncClient() as client:
                 response = await client.post(
                     str(self.context.oauth_metadata.token_endpoint),
                     data=token_data,
@@ -196,7 +210,7 @@ class AutomatedOAuthClientProvider(OAuthClientProvider):
             self.context.auth_server_url, self.context.server_url
         )
 
-        async with httpx.AsyncClient() as client:
+        async with httpx2.AsyncClient() as client:
             for metadata_url in discovery_urls:
                 try:
                     response = await client.get(metadata_url, follow_redirects=True)
@@ -271,18 +285,14 @@ class AutomatedOAuthClient:
 
         # Create transport with OAuth provider
         logging.debug("Creating transport with automated OAuth provider...")
-        return streamablehttp_client(
-            url=self.server_url,
-            auth=oauth_provider,
-            timeout=timedelta(seconds=60),
-        )
+        return _oauth_streamable_http_client(self.server_url, oauth_provider)
 
     async def _discover_scope_and_auth_server(self, server_url: str) -> tuple[str, str]:
         """Discovers the required scope and authorization server from OAuth protected resource metadata."""
         logging.debug("Making initial request to discover OAuth metadata...")
 
-        async with httpx.AsyncClient() as client:
-            headers = {MCP_PROTOCOL_VERSION: LATEST_PROTOCOL_VERSION}
+        async with httpx2.AsyncClient() as client:
+            headers = {MCP_PROTOCOL_VERSION_HEADER: LATEST_HANDSHAKE_VERSION}
             response = await client.post(
                 server_url,
                 headers=headers,

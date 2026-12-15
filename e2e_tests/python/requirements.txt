@@ -1,6 +1,6 @@
-strands-agents==1.63.0
-strands-agents-evals==1.8.0
-mcp==1.30.0
+strands-agents==1.69.0
+strands-agents-evals==1.13.2
+mcp==2.3.0
 aiohttp>=3.14.5
 anyio>=4.15.1
 certifi>=2026.10.23

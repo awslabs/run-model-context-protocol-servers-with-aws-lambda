@@ -402,18 +402,18 @@ See a full, deployable example [here](examples/servers/dog-facts/).
 <summary><b>Python client example</b></summary>
 
 ```python
+import httpx2
 from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
+from mcp.client.streamable_http import streamable_http_client
 
 # Create OAuth client provider here
 
-async with streamablehttp_client(
+async with httpx2.AsyncClient(auth=oauth_client_provider) as http_client, streamable_http_client(
     url="https://abc123.execute-api.us-west-2.amazonaws.com/prod/mcp",
-    auth=oauth_client_provider,
+    http_client=http_client,
 ) as (
     read_stream,
     write_stream,
-    _,
 ):
     async with ClientSession(read_stream, write_stream) as session:
         await session.initialize()
@@ -575,18 +575,18 @@ See a full, deployable example [here](examples/servers/dictionary/).
 <summary><b>Python client example</b></summary>
 
 ```python
+import httpx2
 from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
+from mcp.client.streamable_http import streamable_http_client
 
 # Create OAuth client provider here
 
-async with streamablehttp_client(
+async with httpx2.AsyncClient(auth=oauth_client_provider) as http_client, streamable_http_client(
     url="https://abc123.gateway.bedrock-agentcore.us-west-2.amazonaws.com/mcp",
-    auth=oauth_client_provider,
+    http_client=http_client,
 ) as (
     read_stream,
     write_stream,
-    _,
 ):
     async with ClientSession(read_stream, write_stream) as session:
         await session.initialize()
@@ -739,7 +739,6 @@ async with aws_iam_streamablehttp_client(
 ) as (
     read_stream,
     write_stream,
-    _,
 ):
     async with ClientSession(read_stream, write_stream) as session:
         await session.initialize()

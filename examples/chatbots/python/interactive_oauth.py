@@ -8,24 +8,43 @@ import logging
 import threading
 import time
 import webbrowser
-import httpx
-from datetime import timedelta
+from contextlib import asynccontextmanager
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Optional
 from urllib.parse import parse_qs, urlparse
 
+import httpx2
 from mcp.client.auth import (
+    AuthorizationCodeResult,
     OAuthClientProvider,
     TokenStorage,
 )
-from mcp.client.streamable_http import streamablehttp_client, MCP_PROTOCOL_VERSION
+from mcp.client.auth.utils import (
+    build_protected_resource_metadata_discovery_urls,
+    extract_resource_metadata_from_www_auth,
+)
+from mcp.client.streamable_http import streamable_http_client
 from mcp.shared.auth import (
     OAuthClientInformationFull,
     OAuthClientMetadata,
     OAuthToken,
     ProtectedResourceMetadata,
 )
-from mcp.types import LATEST_PROTOCOL_VERSION
+from mcp.shared.inbound import MCP_PROTOCOL_VERSION_HEADER
+from mcp.types.version import LATEST_HANDSHAKE_VERSION
+
+
+@asynccontextmanager
+async def _oauth_streamable_http_client(url: str, auth: httpx2.Auth):
+    """Streamable HTTP transport that authenticates with the given OAuth provider."""
+    # MCP Python SDK 2.x takes the timeouts and auth on the HTTP client instead of
+    # on the transport. Keep the 60s timeout this client used with MCP 1.x, and
+    # 1.x's 300s read timeout for the long-lived SSE stream.
+    async with httpx2.AsyncClient(
+        auth=auth, timeout=httpx2.Timeout(60, read=300)
+    ) as http_client:
+        async with streamable_http_client(url, http_client=http_client) as streams:
+            yield streams
 
 
 class InMemoryTokenStorage(TokenStorage):
@@ -73,6 +92,7 @@ class CallbackHandler(BaseHTTPRequestHandler):
             # Extract authorization code and state
             auth_code = query_params.get("code", [None])[0]
             state = query_params.get("state", [None])[0]
+            iss = query_params.get("iss", [None])[0]
             error = query_params.get("error", [None])[0]
 
             if error:
@@ -86,6 +106,7 @@ class CallbackHandler(BaseHTTPRequestHandler):
             elif auth_code:
                 self.callback_data["code"] = auth_code
                 self.callback_data["state"] = state
+                self.callback_data["iss"] = iss
                 self.send_response(200)
                 self.send_header("Content-type", "text/html")
                 self.end_headers()
@@ -150,6 +171,10 @@ class CallbackServer:
         """Get the state parameter from callback."""
         return self.callback_data.get("state")
 
+    def get_iss(self):
+        """Get the iss (authorization server issuer) parameter from callback."""
+        return self.callback_data.get("iss")
+
 
 class InteractiveOAuthClient:
     """
@@ -191,12 +216,16 @@ class InteractiveOAuthClient:
         callback_server = CallbackServer(port=self.callback_port)
         callback_server.start()
 
-        async def callback_handler() -> tuple[str, Optional[str]]:
-            """Wait for OAuth callback and return auth code and state."""
+        async def callback_handler() -> AuthorizationCodeResult:
+            """Wait for OAuth callback and return auth code, state, and issuer."""
             logging.debug("Waiting for authorization callback...")
             try:
                 auth_code = callback_server.wait_for_callback(timeout=300)
-                return auth_code, callback_server.get_state()
+                return AuthorizationCodeResult(
+                    code=auth_code,
+                    state=callback_server.get_state(),
+                    iss=callback_server.get_iss(),
+                )
             finally:
                 callback_server.stop()
 
@@ -225,16 +254,8 @@ class InteractiveOAuthClient:
             await storage.set_client_info(client_info)
             logging.debug(f"Pre-configured client info with ID: {self.client_id}")
 
-        oauth_auth = OAuthClientProvider(
-            server_url=self.server_url,
-            client_metadata=OAuthClientMetadata.model_validate(client_metadata_dict),
-            storage=storage,
-            redirect_handler=redirect_handler,
-            callback_handler=callback_handler,
-        )
-
-        # Discover the required scope from the server and re-create the provider with the scope
-        scope = await self.discover_scope(self.server_url, oauth_auth)
+        # Discover the required scope from the server and create the provider with the scope
+        scope = await self.discover_scope(self.server_url)
         logging.debug(f"Discovered scope from server metadata: {scope}")
 
         client_metadata_dict["scope"] = scope
@@ -250,34 +271,36 @@ class InteractiveOAuthClient:
         )
 
         logging.debug("Creating transport with OAuth provider...")
-        return streamablehttp_client(
-            url=self.server_url,
-            auth=oauth_auth,
-            timeout=timedelta(seconds=60),
-        )
+        return _oauth_streamable_http_client(self.server_url, oauth_auth)
 
-    async def discover_scope(
-        self, server_url: str, oauthProvider: OAuthClientProvider
-    ) -> str:
+    async def discover_scope(self, server_url: str) -> str:
         """Discovers the required scope from OAuth protected resource metadata."""
         logging.debug("Discovering OAuth metadata...")
 
-        async with httpx.AsyncClient() as client:
-            headers = {MCP_PROTOCOL_VERSION: LATEST_PROTOCOL_VERSION}
+        async with httpx2.AsyncClient() as client:
+            headers = {MCP_PROTOCOL_VERSION_HEADER: LATEST_HANDSHAKE_VERSION}
             response = await client.get(
                 server_url, headers=headers, follow_redirects=True
             )
 
-            discovery_request = await oauthProvider._discover_protected_resource(
-                response
+            # Try the resource metadata URL from the WWW-Authenticate header, then
+            # the well-known URLs, as the MCP SDK's OAuth client does.
+            discovery_urls = build_protected_resource_metadata_discovery_urls(
+                extract_resource_metadata_from_www_auth(response), server_url
             )
-            logging.debug(
-                f"Discovery request: {discovery_request.method} {discovery_request.url}"
-            )
-            discovery_response = await client.send(discovery_request)
-            if discovery_response.status_code != 200:
+            discovery_response = None
+            for discovery_url in discovery_urls:
+                logging.debug(f"Discovery request: GET {discovery_url}")
+                discovery_response = await client.get(
+                    discovery_url, headers=headers, follow_redirects=True
+                )
+                if discovery_response.status_code == 200:
+                    break
+            if discovery_response is None or discovery_response.status_code != 200:
                 logging.warning(
-                    f"Response code from discovery request was {discovery_response.status_code}. Using empty scope."
+                    "Response code from discovery request was "
+                    f"{discovery_response.status_code if discovery_response else None}. "
+                    "Using empty scope."
                 )
                 return ""
 
