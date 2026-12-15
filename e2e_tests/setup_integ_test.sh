@@ -19,8 +19,8 @@ cd ../../examples/servers/time
 uv pip install -r requirements.txt
 cdk deploy --app 'python3 cdk_stack.py' --require-approval never
 
-# Deploy Python-based mcpdoc MCP server
-cd ../mcpdoc
+# Deploy Python-based AWS documentation MCP server
+cd ../aws-docs
 uv pip install -r requirements.txt
 cdk deploy --app 'python3 cdk_stack.py' --require-approval never
 

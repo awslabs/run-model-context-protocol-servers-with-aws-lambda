@@ -1,7 +1,8 @@
-# mcpdoc Remote MCP Server
+# AWS Documentation Remote MCP Server
 
-This remote MCP server wraps the [mcpdoc](https://pypi.org/project/mcpdoc/) stdio-based MCP server in a Lambda function.
-The server is configured to fetch llms.txt documentation for the [Strands Agents SDK](https://strandsagents.com/).
+This remote MCP server wraps the [AWS Documentation MCP server](https://github.com/awslabs/mcp/tree/main/src/aws-documentation-mcp-server)
+(`awslabs.aws-documentation-mcp-server`), a stdio-based MCP server, in a Lambda function.
+It provides tools to search, read, and get recommendations from AWS documentation.
 
 - Language: Python
 - Transport: Custom Streamable HTTP transport with SigV4 support

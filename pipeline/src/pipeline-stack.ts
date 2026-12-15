@@ -15,7 +15,7 @@ export class McpServersPipelineStack extends cdk.Stack {
     { name: "dog-facts", language: "typescript" },
     { name: "book-search", language: "python" },
     { name: "dictionary", language: "typescript" },
-    { name: "mcpdoc", language: "python" },
+    { name: "aws-docs", language: "python" },
     { name: "cat-facts", language: "typescript" },
     { name: "time", language: "python" },
     { name: "weather-alerts", language: "typescript" },

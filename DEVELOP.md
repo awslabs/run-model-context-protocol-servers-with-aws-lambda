@@ -6,7 +6,7 @@ This guide will walk you through building the source code in this repository,
 deploying example MCP servers in Lambda functions,
 and using an example chatbot client to communicate with those Lambda-based MCP servers.
 
-The example chatbot client will communicate with ten servers:
+The example chatbot client will communicate with eleven servers:
 
 1. **dad-jokes**: Ask "Tell me a good dad joke."
 2. **dog-facts**: Ask "Tell me something about golden retrievers."
@@ -14,11 +14,11 @@ The example chatbot client will communicate with ten servers:
 4. **dictionary**: Ask "What does the word 'onomatopoeia' mean?"
 5. **zen**: Ask "Tell me the inspirational quote of the day."
 6. **sns-sqs**: Ask "List my SNS topics."
-7. **mcpdoc**: Ask "Summarize the first page of the Strands Agents documentation."
+7. **aws-docs**: Ask "Search AWS documentation for S3 bucket naming rules."
 8. **cat-facts**: Ask "Tell me something about cats."
 9. **time**: Ask "What is the current time?".
 10. **weather-alerts**: Ask "Are there any weather alerts right now?".
-11. **aws-docs**: Ask "Search AWS documentation for S3 bucket naming rules".
+11. **fetch**: Ask "What is the title of the page at https://example.com?".
 
 | MCP server                                          | Language   | Runtime       | MCP transport                                       | Authentication | Endpoint                  |
 | --------------------------------------------------- | ---------- | ------------- | --------------------------------------------------- | -------------- | ------------------------- |
@@ -28,11 +28,11 @@ The example chatbot client will communicate with ten servers:
 | [dictionary](/examples/servers/dictionary/)         | Typescript | Lambda        | Streamable HTTP transport                           | OAuth          | Bedrock AgentCore Gateway |
 | [zen](/examples/servers/zen/)                       | N/A        | None          | Streamable HTTP transport                           | OAuth          | Bedrock AgentCore Gateway |
 | [sns-sqs](/examples/servers/sns-sqs/)               | Python     | Lambda        | Streamable HTTP transport                           | OAuth          | Bedrock AgentCore Gateway |
-| [mcpdoc](/examples/servers/mcpdoc/)                 | Python     | Lambda        | Custom Streamable HTTP transport with SigV4 support | AWS IAM        | Lambda Function URL       |
+| [aws-docs](/examples/servers/aws-docs/)             | Python     | Lambda        | Custom Streamable HTTP transport with SigV4 support | AWS IAM        | Lambda Function URL       |
 | [cat-facts](/examples/servers/cat-facts/)           | Typescript | Lambda        | Custom Streamable HTTP transport with SigV4 support | AWS IAM        | Lambda Function URL       |
 | [time](/examples/servers/time/)                     | Python     | Lambda        | Custom Lambda Invoke transport                      | AWS IAM        | Lambda Invoke API         |
 | [weather-alerts](/examples/servers/weather-alerts/) | Typescript | Lambda        | Custom Lambda Invoke transport                      | AWS IAM        | Lambda Invoke API         |
-| [aws-docs](https://github.com/awslabs/mcp/tree/main/src/aws-documentation-mcp-server) | Python     | Local process | stdio                                               | N/A            | N/A                       |
+| [fetch](https://github.com/modelcontextprotocol/servers/tree/main/src/fetch) | Python     | Local process | stdio                                               | N/A            | N/A                       |
 
 Note: The 'zen' MCP server uses Bedrock AgentCore Gateway's built-in support for OpenAPI targets,
 so there is no Lambda function in that example.
@@ -250,12 +250,12 @@ uv pip install -r requirements.txt
 cdk deploy --app 'python3 cdk_stack.py'
 ```
 
-#### Deploy the mcpdoc MCP server
+#### Deploy the aws-docs MCP server
 
-Deploy the Lambda 'mcpdoc' function - the deployed function will be named "mcp-server-mcpdoc".
+Deploy the Lambda 'aws-docs' function - the deployed function will be named "mcp-server-aws-docs".
 
 ```bash
-cd examples/servers/mcpdoc/
+cd examples/servers/aws-docs/
 
 uv pip install -r requirements.txt
 

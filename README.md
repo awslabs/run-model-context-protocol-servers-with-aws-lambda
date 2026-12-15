@@ -95,7 +95,7 @@ python -m my_mcp_server_python_module --my-server-command-line-parameter some_va
 Other examples:
 
 ```bash
-python -m mcpdoc.cli # Note the sub-module
+python -m awslabs.aws_documentation_mcp_server.server # Note the sub-module
 
 python -c "from mcp_openapi_proxy import main; main()"
 
@@ -678,7 +678,7 @@ def handler(event, context):
     return event_handler.handle(event, context)
 ```
 
-See a full, deployable example [here](examples/servers/mcpdoc/).
+See a full, deployable example [here](examples/servers/aws-docs/).
 
 </details>
 
