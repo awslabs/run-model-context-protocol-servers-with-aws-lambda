@@ -30,6 +30,7 @@ from mcp.types import (
     JSONRPCMessage,
     JSONRPCRequest,
     JSONRPCResponse,
+    jsonrpc_message_adapter,
 )
 from pydantic import ValidationError
 
@@ -203,7 +204,7 @@ class StreamableHttpHandler(ABC, Generic[TEvent, TResult]):
         validated_messages: List[JSONRPCMessage] = []
         for message in messages:
             try:
-                validated_message = JSONRPCMessage.model_validate(message)
+                validated_message = jsonrpc_message_adapter.validate_python(message)
                 validated_messages.append(validated_message)
             except ValidationError:
                 return self.create_error_http_response(
@@ -214,7 +215,7 @@ class StreamableHttpHandler(ABC, Generic[TEvent, TResult]):
 
         # Check if any message is a request (vs notification/response)
         has_requests = any(
-            isinstance(msg.root, JSONRPCRequest) for msg in validated_messages
+            isinstance(msg, JSONRPCRequest) for msg in validated_messages
         )
 
         if not has_requests:
@@ -227,12 +228,10 @@ class StreamableHttpHandler(ABC, Generic[TEvent, TResult]):
         responses: List[Union[JSONRPCResponse, JSONRPCError]] = []
 
         for message in validated_messages:
-            if isinstance(message.root, JSONRPCRequest):
+            if isinstance(message, JSONRPCRequest):
                 try:
                     # Delegate to the specific request handler
-                    response = self.request_handler.handle_request(
-                        message.root, context
-                    )
+                    response = self.request_handler.handle_request(message, context)
 
                     # The handler should return JSONRPCResponse or JSONRPCError for requests
                     if isinstance(response, (JSONRPCResponse, JSONRPCError)):
@@ -250,7 +249,7 @@ class StreamableHttpHandler(ABC, Generic[TEvent, TResult]):
                                 message="Internal error: Unexpected response format from request handler",
                                 data="Expected JSONRPCResponse or JSONRPCError",
                             ),
-                            id=message.root.id,
+                            id=message.id,
                         )
                         responses.append(error_response)
                 except Exception as error:
@@ -262,7 +261,7 @@ class StreamableHttpHandler(ABC, Generic[TEvent, TResult]):
                             message="Internal error",
                             data=str(error) if error else "Unknown error",
                         ),
-                        id=message.root.id,
+                        id=message.id,
                     )
                     responses.append(error_response)
 
@@ -284,7 +283,9 @@ class StreamableHttpHandler(ABC, Generic[TEvent, TResult]):
         else:
             # Single request - return single response object
             if len(responses) == 1:
-                response_body = responses[0].model_dump(by_alias=True, exclude_none=True)
+                response_body = responses[0].model_dump(
+                    by_alias=True, exclude_none=True
+                )
             else:
                 # This shouldn't happen for single requests, but handle gracefully
                 response_body = [

@@ -97,22 +97,20 @@ async def lambda_function_client(lambda_function: LambdaFunctionParameters):
                                     continue
 
                                 response_message = (
-                                    types.JSONRPCMessage.model_validate_json(
+                                    types.jsonrpc_message_adapter.validate_json(
                                         response_payload
                                     )
                                 )
                         except Exception as exc:
                             logging.debug(exc)
                             if "jsonrpc" in message_dict and "id" in message_dict:
-                                error_message = types.JSONRPCMessage(
-                                    types.JSONRPCError(
-                                        jsonrpc=message_dict["jsonrpc"],
-                                        id=message_dict["id"],
-                                        error=types.ErrorData(
-                                            code=500,
-                                            message=str(exc),
-                                        ),
-                                    )
+                                error_message = types.JSONRPCError(
+                                    jsonrpc=message_dict["jsonrpc"],
+                                    id=message_dict["id"],
+                                    error=types.ErrorData(
+                                        code=500,
+                                        message=str(exc),
+                                    ),
                                 )
                                 await read_stream_writer.send(
                                     SessionMessage(error_message)

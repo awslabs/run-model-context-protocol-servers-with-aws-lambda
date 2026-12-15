@@ -8,7 +8,6 @@ import pytest
 from mcp.shared.message import SessionMessage
 from mcp.types import (
     JSONRPCError,
-    JSONRPCMessage,
     JSONRPCNotification,
     JSONRPCRequest,
     JSONRPCResponse,
@@ -57,9 +56,7 @@ async def test_lambda_function_client_success(mock_client_creator, mock_session)
     )
 
     # Create a test message
-    test_message = SessionMessage(
-        JSONRPCMessage(root=JSONRPCRequest(jsonrpc="2.0", id=1, method="ping"))
-    )
+    test_message = SessionMessage(JSONRPCRequest(jsonrpc="2.0", id=1, method="ping"))
 
     async with lambda_function_client(lambda_parameters) as (read_stream, write_stream):
         # Send a message
@@ -72,10 +69,9 @@ async def test_lambda_function_client_success(mock_client_creator, mock_session)
 
         # Verify the response
         assert isinstance(response, SessionMessage)
-        assert isinstance(response.message, JSONRPCMessage)
-        assert isinstance(response.message.root, JSONRPCResponse)
-        assert response.message.root.id == "response-id"
-        assert response.message.root.result == {"message": "success"}
+        assert isinstance(response.message, JSONRPCResponse)
+        assert response.message.id == "response-id"
+        assert response.message.result == {"message": "success"}
 
         # Verify Lambda was invoked with correct parameters
         mock_client.invoke.assert_called_once()
@@ -103,9 +99,7 @@ async def test_lambda_function_notification_success(mock_client_creator, mock_se
 
     # Create a test message
     test_message = SessionMessage(
-        JSONRPCMessage(
-            root=JSONRPCNotification(jsonrpc="2.0", method="notifications/initialized")
-        )
+        JSONRPCNotification(jsonrpc="2.0", method="notifications/initialized")
     )
 
     async with lambda_function_client(lambda_parameters) as (read_stream, write_stream):
@@ -151,10 +145,8 @@ async def test_lambda_function_client_function_error(mock_client_creator, mock_s
 
     # Create a test message
     test_message = SessionMessage(
-        JSONRPCMessage(
-            root=JSONRPCRequest(
-                jsonrpc="2.0", id=1, method="call/tool", params={"hello": "world"}
-            )
+        JSONRPCRequest(
+            jsonrpc="2.0", id=1, method="call/tool", params={"hello": "world"}
         )
     )
 
@@ -169,14 +161,13 @@ async def test_lambda_function_client_function_error(mock_client_creator, mock_s
 
         # Verify the response is an error message
         assert isinstance(response, SessionMessage)
-        assert isinstance(response.message, JSONRPCMessage)
-        assert isinstance(response.message.root, JSONRPCError)
-        assert response.message.root.id == 1
-        assert response.message.root.error is not None
-        assert response.message.root.error.code == 500
+        assert isinstance(response.message, JSONRPCError)
+        assert response.message.id == 1
+        assert response.message.error is not None
+        assert response.message.error.code == 500
         assert (
             "Function invoke returned a function error"
-            in response.message.root.error.message
+            in response.message.error.message
         )
 
         # Verify Lambda was invoked with correct parameters
@@ -206,9 +197,7 @@ async def test_lambda_function_client_invoke_exception(
     mock_client.invoke.side_effect = Exception("Connection error")
 
     # Create a test message
-    test_message = SessionMessage(
-        JSONRPCMessage(root=JSONRPCRequest(jsonrpc="2.0", id=1, method="ping"))
-    )
+    test_message = SessionMessage(JSONRPCRequest(jsonrpc="2.0", id=1, method="ping"))
 
     async with lambda_function_client(lambda_parameters) as (read_stream, write_stream):
         # Send a message
@@ -221,12 +210,11 @@ async def test_lambda_function_client_invoke_exception(
 
         # Verify the response is an error message
         assert isinstance(response, SessionMessage)
-        assert isinstance(response.message, JSONRPCMessage)
-        assert isinstance(response.message.root, JSONRPCError)
-        assert response.message.root.id == 1
-        assert response.message.root.error is not None
-        assert response.message.root.error.code == 500
-        assert "Connection error" in response.message.root.error.message
+        assert isinstance(response.message, JSONRPCError)
+        assert response.message.id == 1
+        assert response.message.error is not None
+        assert response.message.error.code == 500
+        assert "Connection error" in response.message.error.message
 
         # Verify Lambda was invoked with correct parameters
         mock_client.invoke.assert_called_once()
@@ -255,9 +243,7 @@ async def test_lambda_function_client_invalid_response(
     )
 
     # Create a test message
-    test_message = SessionMessage(
-        JSONRPCMessage(root=JSONRPCRequest(jsonrpc="2.0", id=1, method="ping"))
-    )
+    test_message = SessionMessage(JSONRPCRequest(jsonrpc="2.0", id=1, method="ping"))
 
     async with lambda_function_client(lambda_parameters) as (read_stream, write_stream):
         # Send a message
@@ -270,14 +256,12 @@ async def test_lambda_function_client_invalid_response(
 
         # Verify the response is an error message
         assert isinstance(response, SessionMessage)
-        assert isinstance(response.message, JSONRPCMessage)
-        assert isinstance(response.message.root, JSONRPCError)
-        assert response.message.root.id == 1
-        assert response.message.root.error is not None
-        assert response.message.root.error.code == 500
-        assert (
-            "4 validation errors for JSONRPCMessage"
-            in response.message.root.error.message
+        assert isinstance(response.message, JSONRPCError)
+        assert response.message.id == 1
+        assert response.message.error is not None
+        assert response.message.error.code == 500
+        assert "4 validation errors for union[JSONRPCRequest," in (
+            response.message.error.message
         )
 
         # Verify Lambda was invoked with correct parameters

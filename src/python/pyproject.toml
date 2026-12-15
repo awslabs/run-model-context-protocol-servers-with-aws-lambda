@@ -23,9 +23,10 @@ classifiers = [
 dependencies = [
     "anyio>=4.14.0",
     "aiobotocore>=3.7.0",
-    "mcp>=1.28.0",
+    "mcp>=2.3.0",
     "aws-lambda-powertools>=3.29.0",
-    "mcp-proxy-for-aws>=1.6.1"
+    "mcp-proxy-for-aws>=2.0.0",
+    "httpx2>=2.18.1"
 ]
 
 [project.urls]
