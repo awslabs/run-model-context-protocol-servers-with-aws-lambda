@@ -43,7 +43,7 @@ class CommandHooks:
         return []
 
 
-class LambdaMcpdocMcpServer(Stack):
+class LambdaAwsDocsMcpServer(Stack):
     def __init__(
         self, scope: Construct, construct_id: str, stack_name_suffix: str, **kwargs
     ) -> None:
@@ -52,7 +52,7 @@ class LambdaMcpdocMcpServer(Stack):
         log_group = logs.LogGroup(
             self,
             "ServerFunctionLogGroup",
-            log_group_name=f"mcp-server-mcpdoc{stack_name_suffix}",
+            log_group_name=f"mcp-server-aws-docs{stack_name_suffix}",
             retention=logs.RetentionDays.ONE_DAY,
             removal_policy=RemovalPolicy.DESTROY,
         )
@@ -60,7 +60,7 @@ class LambdaMcpdocMcpServer(Stack):
         lambda_function = lambda_python.PythonFunction(
             self,
             "ServerFunction",
-            function_name="mcp-server-mcpdoc" + stack_name_suffix,
+            function_name="mcp-server-aws-docs" + stack_name_suffix,
             role=iam.Role.from_role_name(self, "Role", "mcp-lambda-example-servers"),
             log_group=log_group,
             runtime=lambda_.Runtime.PYTHON_3_15,
@@ -78,7 +78,7 @@ class LambdaMcpdocMcpServer(Stack):
                 volumes=[
                     DockerVolume(
                         container_path="/mcp_lambda_src",
-                        # Assume we're in examples/servers/mcpdoc dir
+                        # Assume we're in examples/servers/aws-docs dir
                         host_path=os.path.join(os.getcwd(), "../../../src/python"),
                     )
                 ],
@@ -99,7 +99,7 @@ class LambdaMcpdocMcpServer(Stack):
             "FunctionUrlOutput",
             key="FunctionUrl",
             value=function_url.url,
-            export_name=f"McpDocServerUrl{stack_name_suffix}",
+            export_name=f"AwsDocsServerUrl{stack_name_suffix}",
         )
 
 
@@ -108,11 +108,11 @@ env = Environment(account=os.environ["CDK_DEFAULT_ACCOUNT"], region="us-west-2")
 stack_name_suffix = (
     f'-{os.environ["INTEG_TEST_ID"]}' if "INTEG_TEST_ID" in os.environ else ""
 )
-stack = LambdaMcpdocMcpServer(
+stack = LambdaAwsDocsMcpServer(
     app,
-    "LambdaMcpServer-Mcpdoc",
+    "LambdaMcpServer-AwsDocs",
     stack_name_suffix,
-    stack_name="LambdaMcpServer-Mcpdoc" + stack_name_suffix,
+    stack_name="LambdaMcpServer-AwsDocs" + stack_name_suffix,
     env=env,
 )
 Validations.of(app).add_plugins(AwsSolutionsChecks(app))

@@ -15,7 +15,7 @@ export INTEG_TEST_ID=$(cat e2e_tests/integ-test-id)
 cd examples/servers/time
 cdk destroy --force --app 'python3 cdk_stack.py'
 
-cd ../mcpdoc
+cd ../aws-docs
 cdk destroy --force --app 'python3 cdk_stack.py'
 
 cd ../dad-jokes

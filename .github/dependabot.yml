@@ -71,7 +71,7 @@ updates:
           - "*"
 
   - package-ecosystem: pip
-    directory: "/examples/servers/mcpdoc"
+    directory: "/examples/servers/aws-docs"
     schedule:
       interval: monthly
     open-pull-requests-limit: 10
@@ -79,19 +79,13 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     rebase-strategy: "disabled"
-    # The bundled run-mcp-servers-with-aws-lambda library requires mcp 1.x; see
-    # the comment in function/requirements.txt. Dependabot also updates the
-    # function/ requirements from the parent directory's entry, so both ignore it.
-    ignore:
-      - dependency-name: "mcp"
-        versions: [">=2.0.0"]
     groups:
-      python-mcpdoc:
+      python-aws-docs:
         patterns:
           - "*"
 
   - package-ecosystem: pip
-    directory: "/examples/servers/mcpdoc/function"
+    directory: "/examples/servers/aws-docs/function"
     schedule:
       interval: monthly
     open-pull-requests-limit: 10
@@ -99,14 +93,8 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     rebase-strategy: "disabled"
-    # The bundled run-mcp-servers-with-aws-lambda library requires mcp 1.x; see
-    # the comment in function/requirements.txt. Dependabot also updates the
-    # function/ requirements from the parent directory's entry, so both ignore it.
-    ignore:
-      - dependency-name: "mcp"
-        versions: [">=2.0.0"]
     groups:
-      python-mcpdoc-function:
+      python-aws-docs-function:
         patterns:
           - "*"
 

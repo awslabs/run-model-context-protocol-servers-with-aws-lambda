@@ -130,14 +130,14 @@ def main() -> None:
     expected_tools = [
         "get_current_time",  # time server
         "alerts-active-count",  # weather alerts server
-        "list_doc_sources",  # mcpdoc server
         "get_root",  # dad jokes server
         "search-dog-breeds",  # dog facts server
         "get-random-cat-fact",  # cat facts server
         "book-search-target___get_search_json",  # book search server
         "dictionary-target___get-word-definition",  # dictionary server
         "zenquotes-target___getTodayQuote",  # zen server
-        "search_documentation",  # aws-docs server
+        "search_documentation",  # aws-docs server (Lambda function URL)
+        "fetch",  # fetch server (local stdio)
     ]
 
     # Create test case for evaluation

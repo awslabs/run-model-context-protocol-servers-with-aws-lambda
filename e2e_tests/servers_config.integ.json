@@ -1,11 +1,8 @@
 {
   "stdioServers": {
-    "aws-docs": {
+    "fetch": {
       "command": "uvx",
-      "args": ["awslabs.aws-documentation-mcp-server"],
-      "env": {
-        "FASTMCP_LOG_LEVEL": "ERROR"
-      }
+      "args": ["mcp-server-fetch"]
     }
   },
   "lambdaFunctionServers": {
@@ -19,8 +16,8 @@
     }
   },
   "lambdaFunctionUrls": {
-    "mcpdoc": {
-      "stackName": "LambdaMcpServer-Mcpdoc-INTEG_TEST_ID"
+    "aws-docs": {
+      "stackName": "LambdaMcpServer-AwsDocs-INTEG_TEST_ID"
     },
     "cat-facts": {
       "stackName": "LambdaMcpServer-CatFacts-INTEG_TEST_ID"

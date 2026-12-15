@@ -15,7 +15,7 @@ jobs:
       matrix:
         server:
           - time
-          - mcpdoc
+          - aws-docs
           - dad-jokes
           - book-search
           - zen
