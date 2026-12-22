@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.6.0](https://github.com/awslabs/run-model-context-protocol-servers-with-aws-lambda/compare/v0.5.24...v0.6.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **python:** port the Python library, examples and tests to MCP Python SDK 2.x
+
+### Features
+
+* **examples:** replace the mcpdoc example with an AWS documentation MCP server ([52e316d](https://github.com/awslabs/run-model-context-protocol-servers-with-aws-lambda/commit/52e316d8599f98493422c89e12ac92f9ee8cdddf))
+* **python:** port the Python library, examples and tests to MCP Python SDK 2.x ([8d4c302](https://github.com/awslabs/run-model-context-protocol-servers-with-aws-lambda/commit/8d4c30283ec46bb147a963319eeddddb0c995ddd))
+
+
+### Bug Fixes
+
+* **deps:** bump @aws-crypto/sha256-js to 6.0.1 ([e576058](https://github.com/awslabs/run-model-context-protocol-servers-with-aws-lambda/commit/e576058d23d15bbdd45a5b27a0c6c42aae70683b))
+* **deps:** bump cross-spawn to 7.1.2 in all npm lockfiles ([cf85068](https://github.com/awslabs/run-model-context-protocol-servers-with-aws-lambda/commit/cf850684c978dadb38a2a5c7ed241f95529464ad))
+
 ## [0.5.24](https://github.com/awslabs/run-model-context-protocol-servers-with-aws-lambda/compare/v0.5.23...v0.5.24) (2026-11-19)
 
 ## [0.5.23](https://github.com/awslabs/run-model-context-protocol-servers-with-aws-lambda/compare/v0.5.22...v0.5.23) (2026-11-10)
